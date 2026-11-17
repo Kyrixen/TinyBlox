@@ -13,6 +13,9 @@ import io.kyrixen.tinyblox.menu.selection.Selection;
 import io.kyrixen.tinyblox.menu.settings.Settings;
 import io.kyrixen.tinyblox.menu.ui.Button;
 import io.kyrixen.tinyblox.menu.ui.UIRenderer;
+import io.kyrixen.tinyblox.platform.Platform;
+import io.kyrixen.tinyblox.platform.WindowHandler;
+import io.kyrixen.tinyblox.sound.MusicManager;
 import io.kyrixen.tinyblox.sound.SoundManager;
 import io.kyrixen.tinyblox.utils.Logger;
 import io.kyrixen.tinyblox.utils.TinyIdentifier;
@@ -26,6 +29,7 @@ public class Menu implements Screen {
     private final Main main;
 
     private SoundManager uiSoundManager;
+    private MusicManager uiMusicManager;
 
     private Button playButton;
     private Button settingsButton;
@@ -36,18 +40,38 @@ public class Menu implements Screen {
     private final UIRenderer uiRenderer;
 
     private static final TinyIdentifier brownButton = new TinyIdentifier("tinyblox", IdentifierType.TEXTURE,"brown_button");
+    private static final TinyIdentifier menuMusicJoy = new TinyIdentifier("tinyblox", IdentifierType.MUSIC, "joy");
+
 
     public Menu(Main main, RendererStack rendererStack, TextureManager tex) {
+
         this.main = main;
         this.rendererStack = rendererStack;
         this.tex = tex;
         this.uiRenderer = new UIRenderer(tex);
+
+        // Focus listeners
+        Platform.windowHandler.setFocusListener(new WindowHandler.FocusListener() {
+                
+            @Override
+            public void focusLost() {
+                uiMusicManager.pauseAllMusic();
+            }
+
+            @Override
+            public void focusGained() {
+                uiMusicManager.resumeAllMusic();
+            }
+        
+        });
+
     }
 
     @Override
     public void show() {
         
         this.uiSoundManager = new SoundManager();
+        this.uiMusicManager = new MusicManager();
 
         this.playButton = new Button(uiSoundManager);
         this.settingsButton = new Button(uiSoundManager);
@@ -63,6 +87,11 @@ public class Menu implements Screen {
         tex.loadUI();
         
         uiSoundManager.loadUI();
+        uiMusicManager.loadMenu();
+
+        uiMusicManager.getMusic(menuMusicJoy).volume(0.75f).fadeIn(15f).fadeOut(20f);
+        uiMusicManager.getMusic(menuMusicJoy).getMusic().setLooping(true);
+        uiMusicManager.getMusic(menuMusicJoy).getMusic().play();
 
         playButton.init(Constants.GRID_SIZE * 17, 128, 48 * 5, 16 * 5, "PLAY", 1.5f);
         playButton.initTexture(tex.getTexture(brownButton));
@@ -85,11 +114,13 @@ public class Menu implements Screen {
 
     private void update(float delta) {
 
+        uiMusicManager.updateMusic();
+
         playButton.updateState();
         settingsButton.updateState();
 
-        if(playButton.pressed()) main.setScreen(new Selection(main, rendererStack, tex, uiRenderer));
-        if(settingsButton.pressed()) main.setScreen(new Settings(this.main, this.rendererStack, this.tex, this.uiRenderer));
+        if(playButton.pressed()) { uiMusicManager.stopAllMusic(); main.setScreen(new Selection(main, rendererStack, tex, uiRenderer)); }
+        if(settingsButton.pressed()) { uiMusicManager.stopAllMusic(); main.setScreen(new Settings(this.main, this.rendererStack, this.tex, this.uiRenderer)); }
 
     }
 
@@ -126,12 +157,14 @@ public class Menu implements Screen {
 
     @Override
     public void pause() {
-        // Invoked when your application is paused.
+        uiMusicManager.pauseAllMusic();
+        Logger.LOGGER.info("P", "pausing");
     }
 
     @Override
     public void resume() {
-        // Invoked when your application is resumed after pause.
+        uiMusicManager.resumeAllMusic();
+        Logger.LOGGER.info("P", "resuming");
     }
 
     @Override
