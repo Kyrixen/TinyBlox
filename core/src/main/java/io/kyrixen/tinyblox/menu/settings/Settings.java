@@ -84,10 +84,10 @@ public class Settings implements Screen {
         vsyncButton.initTexture(tex.getTexture(grayButton));
         vsyncButton.setToggleState(ToggleButtonState.ON);
 
-        fpsSlider.init(Constants.GRID_SIZE * 10, 128, 128 * 4, 16 * 4, 0.24f, 1000f, "FPS");
+        fpsSlider.init(Constants.GRID_SIZE * 10, 128, 128 * 4, 16 * 4, Constants.FPS / 1000f, 1000f, "FPS");
         fpsSlider.initTexture(tex.getTexture(whiteSlider), Color.LIGHT_GRAY, Color.GRAY, Color.DARK_GRAY);
 
-        musicSlider.init(Constants.GRID_SIZE * 10, 208, 128 * 4, 16 * 4, 0.70f, 100f, "VOLUME");
+        musicSlider.init(Constants.GRID_SIZE * 10, 208, 128 * 4, 16 * 4, Constants.VOLUME / 100f, 100f, "VOLUME");
         musicSlider.initTexture(tex.getTexture(whiteSlider), Color.LIGHT_GRAY, Color.GRAY, Color.DARK_GRAY);
 
     }
