@@ -6,6 +6,7 @@ import io.kyrixen.tinyblox.Main;
 import io.kyrixen.tinyblox.platform.Platform;
 import io.kyrixen.tinyblox.teavm.storage.WebFileManager;
 import io.kyrixen.tinyblox.teavm.webie.WebIE;
+import io.kyrixen.tinyblox.teavm.window.WebWindowHandler;
 
 /**
  * Launches the TeaVM/HTML application.
@@ -27,6 +28,7 @@ public class TeaVMLauncher {
     private static void setupPlatform() {
         Platform.fileManager = new WebFileManager();
         Platform.worldIE = new WebIE();
+        Platform.windowHandler = new WebWindowHandler();
     }
 
 }

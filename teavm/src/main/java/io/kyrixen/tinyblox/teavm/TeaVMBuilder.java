@@ -69,7 +69,7 @@ public class TeaVMBuilder {
             Path html = Paths.get(output.getPath() + "/webapp/index.html");
             String text = Files.readString(html);
 
-            text = text.replace("</body>", "<script src=\"wheel.js\"></script>\n</body>");
+            text = text.replace("</body>", "<script src=\"wheel.js\"></script>\n" + "<script src=\"audio_unlock.js\"></script>\n" + "</body>");
             Files.writeString(html, text);
         
         } catch(IOException e) { Logger.LOGGER.error("HTML", "Couldnt apply patch: " + e); }
@@ -77,6 +77,7 @@ public class TeaVMBuilder {
         // Copy patch
         try {
             Files.copy(Paths.get("src/main/resources/wheel.js"), Paths.get(output.getPath() + "/webapp/wheel.js"), StandardCopyOption.REPLACE_EXISTING);        
+            Files.copy(Paths.get("src/main/resources/audio_unlock.js"), Paths.get(output.getPath() + "/webapp/audio_unlock.js"), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) { Logger.LOGGER.error("HTML", "Couldnt copy patch: " + e); }
     
     }
