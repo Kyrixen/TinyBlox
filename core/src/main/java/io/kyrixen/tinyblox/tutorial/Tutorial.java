@@ -28,6 +28,7 @@ import io.kyrixen.tinyblox.hud.HUDRenderer;
 import io.kyrixen.tinyblox.inventory.ItemRegister;
 import io.kyrixen.tinyblox.menu.Menu;
 import io.kyrixen.tinyblox.sound.SoundManager;
+import io.kyrixen.tinyblox.utils.DebugInfo;
 import io.kyrixen.tinyblox.utils.Logger;
 import io.kyrixen.tinyblox.utils.Peripheral;
 import io.kyrixen.tinyblox.utils.RendererUtils;
@@ -178,6 +179,8 @@ public class Tutorial implements Screen {
         int scroll = Peripheral.mouseScroll();
 
         Camera camera = rendererStack.camera;
+
+        DebugInfo.updateTime(timeCycle);
 
         controller.update(deltaTime, player, scroll, tutorialTerrain);
 
@@ -360,6 +363,7 @@ public class Tutorial implements Screen {
         player.checkDropPickup(tutorialTerrain);
 
         player.stats(camera);
+        DebugInfo.updatePlayer(player);
 
         // Update HUD
         hudRenderer.update(player);
@@ -425,6 +429,7 @@ public class Tutorial implements Screen {
         player.renderCraftingMenu(craftingRenderer, rendererStack);
         if(terrainArenaPlaced) hudRenderer.render(rendererStack);
         npc.renderDialog(rendererStack);
+        DebugInfo.printDebugInfo(rendererStack);
         batch.end();
 
 

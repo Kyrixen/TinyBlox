@@ -20,6 +20,7 @@ import io.kyrixen.tinyblox.inventory.ItemRegister;
 import io.kyrixen.tinyblox.saving.entities.PlayerLoader;
 import io.kyrixen.tinyblox.saving.world.WorldManager;
 import io.kyrixen.tinyblox.sound.SoundManager;
+import io.kyrixen.tinyblox.utils.DebugInfo;
 import io.kyrixen.tinyblox.utils.Logger;
 import io.kyrixen.tinyblox.utils.MiscUtils;
 import io.kyrixen.tinyblox.utils.Peripheral;
@@ -150,6 +151,8 @@ public class Engine implements Screen {
         Camera camera = rendererStack.camera;
 
         timeCycle.updateDayTime(delta);
+        DebugInfo.updateTime(timeCycle);
+
         enemySpawner.updateSpawnRate(timeCycle);
         controller.update(delta, player, Peripheral.mouseScroll(), terrain);
 
@@ -168,6 +171,7 @@ public class Engine implements Screen {
         player.checkDropPickup(terrain);
 
         player.stats(camera);
+        DebugInfo.updatePlayer(player);
 
         // Update HUD
         hudRenderer.update(player);
@@ -192,7 +196,9 @@ public class Engine implements Screen {
             long start = System.currentTimeMillis();
             WorldManager.saveWorld(terrain, player);
             lastAutoSave = System.currentTimeMillis(); 
-            Logger.LOGGER.info("AUTOSAVE", "Save took: " + (System.currentTimeMillis() - start) + "ms");
+            long saveTime = System.currentTimeMillis() - start;
+            DebugInfo.updateLastSave(saveTime);
+            Logger.LOGGER.info("AUTOSAVE", "Save took: " + saveTime + "ms");
         }
 
     }
@@ -241,6 +247,7 @@ public class Engine implements Screen {
         player.renderCraftingMenu(craftingRenderer, rendererStack);
         hudRenderer.render(rendererStack);
         fpsCounter.printFPS(rendererStack);
+        DebugInfo.printDebugInfo(rendererStack);
         batch.end();
 
 
