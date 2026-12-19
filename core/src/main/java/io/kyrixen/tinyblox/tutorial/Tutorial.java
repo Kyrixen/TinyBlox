@@ -163,6 +163,7 @@ public class Tutorial implements Screen {
     @Override
     public void render(float deltaTime) {
         
+        if(Gdx.input.isKeyPressed(Input.Keys.ESCAPE) && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT)) Gdx.app.exit();
         if(Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) main.setScreen(new Menu(main, rendererStack, textureManager));
     
         update(deltaTime);
@@ -450,6 +451,8 @@ public class Tutorial implements Screen {
         Constants.WINDOW_WIDTH = width;
 
         hudRenderer.resize(width, height);
+
+        DebugInfo.resize(width, height);
 
         player.getInventoryRenderer().resize(width, height);
         player.getCraftingManager().resize(width, height);

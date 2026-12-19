@@ -13,6 +13,7 @@ import io.kyrixen.tinyblox.Engine;
 import io.kyrixen.tinyblox.Main;
 import io.kyrixen.tinyblox.graphics.RendererStack;
 import io.kyrixen.tinyblox.graphics.texture.TextureManager;
+import io.kyrixen.tinyblox.menu.Menu;
 import io.kyrixen.tinyblox.menu.creator.Creator;
 import io.kyrixen.tinyblox.menu.selection.uiselectionaddon.PopupSelect;
 import io.kyrixen.tinyblox.menu.ui.Button;
@@ -118,7 +119,8 @@ public class Selection implements Screen {
     @Override
     public void render(float delta) {
 
-        if (exit || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) Gdx.app.exit();
+        if(exit || (Gdx.input.isKeyPressed(Input.Keys.ESCAPE) && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))) Gdx.app.exit();
+        if(Peripheral.keyJustPressed(Input.Keys.ESCAPE)) main.setScreen(new Menu(main, rendererStack, tex));
 
         update(delta);
         draw();
@@ -145,7 +147,7 @@ public class Selection implements Screen {
         importButton.updateState();
 
         if(createButton.pressed()) main.setScreen(new Creator(main, rendererStack, tex, uiRenderer));
-        if(loadButton.pressed() && worldList.canLoad()) { Constants.CURRENT_WORLD = worldList.getWorld().worldName; main.setScreen(new Engine(rendererStack, tex)); }
+        if(loadButton.pressed() && worldList.canLoad()) { Constants.CURRENT_WORLD = worldList.getWorld().worldName; main.setScreen(new Engine(main, rendererStack, tex)); }
         if(deleteButton.pressed()) { worldList.deleteWorld();  worldDeleted = true; }
 
         if(exportButton.pressed()) Platform.worldIE.exportWorld(worldList.getWorld().worldName);

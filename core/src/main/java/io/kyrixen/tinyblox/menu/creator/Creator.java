@@ -79,7 +79,7 @@ public class Creator implements Screen {
     @Override
     public void render(float delta) {
 
-        if (exit || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) Gdx.app.exit();
+        if(exit || (Gdx.input.isKeyPressed(Input.Keys.ESCAPE) && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))) Gdx.app.exit();
 
         update(delta);
         draw();

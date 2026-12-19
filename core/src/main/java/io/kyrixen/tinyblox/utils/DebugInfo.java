@@ -22,6 +22,13 @@ public class DebugInfo {
 
     private static long lastSave = 0;
 
+    private static final float baseScale = 0.5f;
+    private static float scale = 0.5f;
+
+    private static final float baseOffset = 25f;
+    private static float offsetX = 25f;
+    private static float offsetY = 25f;
+
 
     // Constructor (we dont need it)
     private DebugInfo() {}
@@ -56,7 +63,17 @@ public class DebugInfo {
         lastSave = lastAutoSave;
     }
 
+    public static void resize(int width, int height) {
 
+        float uiScale = Math.min(width / 800f, height / 600f);
+
+        offsetX = baseOffset * uiScale;
+        offsetY = baseOffset * uiScale;
+        scale = baseScale * uiScale;
+
+    }
+
+    
     // Getters //
 
     public static String getDebugInfo() {
@@ -67,10 +84,10 @@ public class DebugInfo {
 
         if(!Constants.DEBUG) return;
         
-        rendererStack.font.getData().setScale(0.5f);
+        rendererStack.font.getData().setScale(scale);
         rendererStack.font.setColor(0f, 1f, 0f, 1f);
 
-        rendererStack.font.draw(rendererStack.batch, getDebugInfo(), 25, Gdx.graphics.getHeight() - 25f);
+        rendererStack.font.draw(rendererStack.batch, getDebugInfo(), offsetX, Gdx.graphics.getHeight() - offsetY);
         
         rendererStack.font.setColor(1f, 1f, 1f, 1f);
         rendererStack.font.getData().setScale(1f);

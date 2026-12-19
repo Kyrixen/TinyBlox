@@ -12,11 +12,13 @@ import io.kyrixen.tinyblox.crafting.recipe.RecipeRegister;
 import io.kyrixen.tinyblox.crafting.rendering.CraftingRenderer;
 import io.kyrixen.tinyblox.entities.mob.Player;
 import io.kyrixen.tinyblox.graphics.FPSCounter;
+import io.kyrixen.tinyblox.graphics.GameSettings;
 import io.kyrixen.tinyblox.graphics.RendererStack;
 import io.kyrixen.tinyblox.graphics.animation.AnimationManager;
 import io.kyrixen.tinyblox.graphics.texture.TextureManager;
 import io.kyrixen.tinyblox.hud.HUDRenderer;
 import io.kyrixen.tinyblox.inventory.ItemRegister;
+import io.kyrixen.tinyblox.menu.Menu;
 import io.kyrixen.tinyblox.saving.entities.PlayerLoader;
 import io.kyrixen.tinyblox.saving.world.WorldManager;
 import io.kyrixen.tinyblox.sound.SoundManager;
@@ -37,6 +39,9 @@ import io.kyrixen.tinyblox.world.chunk.tile.TileRenderer;
 
 public class Engine implements Screen {
 
+    // Main reference
+    private final Main main;
+
     // Player
     private Player player;
 
@@ -54,6 +59,7 @@ public class Engine implements Screen {
     private TileRenderer tileRenderer;
     private CraftingRenderer craftingRenderer;
     private HUDRenderer hudRenderer;
+    private GameSettings gameSettings;
     private Terrain terrain;
     private TimeCycle timeCycle;
     private FPSCounter fpsCounter;
@@ -61,7 +67,8 @@ public class Engine implements Screen {
     private EnemySpawner enemySpawner;
 
 
-    public Engine(RendererStack rendererStack, TextureManager tex) {
+    public Engine(Main main, RendererStack rendererStack, TextureManager tex) {
+        this.main = main;
         this.textures = tex;
         this.rendererStack = rendererStack;
         this.animations = new AnimationManager();
@@ -75,6 +82,7 @@ public class Engine implements Screen {
         tileRenderer = new TileRenderer(textures);
         craftingRenderer = new CraftingRenderer(textures);
         hudRenderer = new HUDRenderer(textures);
+        gameSettings = new GameSettings(textures);
         terrain = new Terrain(Constants.MAP_WIDTH, Constants.MAP_HEIGHT, tileRenderer, (int) Math.floor(Math.random() * Integer.MAX_VALUE), FrequencyType.NORMAL, false);
         timeCycle = new TimeCycle();
         fpsCounter = new FPSCounter();
@@ -137,7 +145,8 @@ public class Engine implements Screen {
     @Override
     public void render(float delta) {
 
-        if(exit || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) Gdx.app.exit();
+        if(exit || (Gdx.input.isKeyPressed(Input.Keys.ESCAPE) && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))) Gdx.app.exit();
+        if(Peripheral.keyJustPressed(Input.Keys.ESCAPE)) gameSettings.setShow(!gameSettings.isShowing());
     
         update(delta);
         render();
@@ -147,6 +156,9 @@ public class Engine implements Screen {
     }
 
     private void update(float delta) {
+
+        if(gameSettings.isShowing()) { gameSettings.update(); return; }
+        if(gameSettings.shouldRedirectToMenu()) { WorldManager.saveWorld(terrain, player); main.setScreen(new Menu(main, rendererStack, textures)); }
 
         Camera camera = rendererStack.camera;
 
@@ -255,7 +267,13 @@ public class Engine implements Screen {
         shape.begin(ShapeType.Line);
         player.drawInventoryHighlight(rendererStack);
         shape.end();
-    
+
+        // Game settings
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        if(gameSettings.isShowing()) gameSettings.render(rendererStack);
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
     }
 
     @Override
@@ -268,6 +286,9 @@ public class Engine implements Screen {
         Constants.WINDOW_WIDTH = width;
 
         hudRenderer.resize(width, height);
+        gameSettings.resize(width, height);
+
+        DebugInfo.resize(width, height);
 
         player.getInventoryRenderer().resize(width, height);
         player.getCraftingManager().resize(width, height);
