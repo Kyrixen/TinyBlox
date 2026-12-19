@@ -1,6 +1,7 @@
 package io.kyrixen.tinyblox.teavm;
 
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
+import com.github.czyzby.websocket.TeaVMWebSocketRegistration;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import io.kyrixen.tinyblox.Main;
 import io.kyrixen.tinyblox.platform.Platform;
@@ -26,6 +27,7 @@ public class TeaVMLauncher {
     }
 
     private static void setupPlatform() {
+        TeaVMWebSocketRegistration.register();
         Platform.fileManager = new WebFileManager();
         Platform.worldIE = new WebIE();
         Platform.windowHandler = new WebWindowHandler();

@@ -37,6 +37,7 @@ dependencies {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
 
     }
+  implementation "com.github.MrStahlfelge.gdx-websockets:common:$wsVersion"
 }
 
 def os = System.properties['os.name'].toLowerCase(Locale.ROOT)

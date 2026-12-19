@@ -15,7 +15,7 @@ java.sourceCompatibility = "11"
 dependencies {
   implementation "com.github.xpenatan.gdx-teavm:backend-web:$gdxTeaVMVersion"
   implementation project(':core')
-
+  implementation "com.github.MrStahlfelge.gdx-websockets:core:$wsVersion"
 }
 
 tasks.register("runRelease", JavaExec) {

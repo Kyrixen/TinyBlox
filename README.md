@@ -1,9 +1,3 @@
->[!IMPORTANT]
->TinyBlox is back!
-Development has resumed, and the source code and releases remain available as a reference and playable project.
-> 
-
-
 # TinyBlox
 
 <div align="center">
@@ -72,6 +66,7 @@ The focus is on:
 - [ ] Biomes
 - [ ] Boss fights
 - [ ] Dungeons
+- [ ] LAN Multiplayer
 
 ---
 
