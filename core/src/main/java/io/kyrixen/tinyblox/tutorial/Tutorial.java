@@ -33,6 +33,7 @@ import io.kyrixen.tinyblox.utils.Logger;
 import io.kyrixen.tinyblox.utils.Peripheral;
 import io.kyrixen.tinyblox.utils.RendererUtils;
 import io.kyrixen.tinyblox.world.Camera;
+import io.kyrixen.tinyblox.world.TerrainRenderer;
 import io.kyrixen.tinyblox.world.TimeCycle;
 import io.kyrixen.tinyblox.world.TimeCycle.DayTime;
 import io.kyrixen.tinyblox.world.chunk.Chunk;
@@ -55,6 +56,7 @@ public class Tutorial implements Screen {
     private final AnimationManager animationManager;
 
     private TileRenderer tileRenderer;
+    private TerrainRenderer terrainRenderer;
     private CraftingRenderer craftingRenderer;
     private HUDRenderer hudRenderer;
     private SoundManager soundManager;
@@ -98,10 +100,11 @@ public class Tutorial implements Screen {
         this.soundManager = new SoundManager();
 
         this.tileRenderer = new TileRenderer(textureManager);
+        this.terrainRenderer = new TerrainRenderer(tileRenderer);
         this.craftingRenderer = new CraftingRenderer(textureManager);
         this.hudRenderer = new HUDRenderer(textureManager);
 
-        this.tutorialTerrain = new TutorialTerrain(tileRenderer);
+        this.tutorialTerrain = new TutorialTerrain();
 
         this.timeCycle = new TimeCycle();
 
@@ -181,6 +184,7 @@ public class Tutorial implements Screen {
 
         Camera camera = rendererStack.camera;
 
+        terrainRenderer.updateAmbient(timeCycle);
         DebugInfo.updateTime(timeCycle);
 
         controller.update(deltaTime, player, scroll, tutorialTerrain);
@@ -356,10 +360,13 @@ public class Tutorial implements Screen {
 
         // Update tutorialTerrain
         tutorialTerrain.updateLoadedChunks(player, soundManager);
-        tutorialTerrain.update(camera, timeCycle);
+        tutorialTerrain.update();
 
         // Update camera
         camera.follow(player);
+        terrainRenderer.checkRendered(tutorialTerrain, camera);
+
+        // Update player specific
         player.updateSelector();
         player.checkDropPickup(tutorialTerrain);
 
@@ -396,7 +403,7 @@ public class Tutorial implements Screen {
 
         // Lower World
         batch.begin();
-        tutorialTerrain.renderLower(player, rendererStack);
+        terrainRenderer.renderLower(tutorialTerrain, player, rendererStack);
         batch.end();
 
         // World highlights
@@ -406,20 +413,20 @@ public class Tutorial implements Screen {
 
         // Entities
         batch.begin();
-        tutorialTerrain.renderEntities(player, tileRenderer, rendererStack);
-        npc.render(tutorialTerrain, player, tileRenderer, rendererStack);
-        player.render(tutorialTerrain, player, tileRenderer, rendererStack);
+        terrainRenderer.renderEntities(tutorialTerrain, player, rendererStack);
+        npc.render(tutorialTerrain, terrainRenderer, player, tileRenderer, rendererStack);
+        player.render(tutorialTerrain, terrainRenderer, player, tileRenderer, rendererStack);
         batch.end();
 
         // Above Terrain and Terrain Depth Overlay
         batch.begin();
-        tutorialTerrain.renderAbove(player, rendererStack);
-        tutorialTerrain.renderDepthOverlay(player, timeCycle, rendererStack);
+        terrainRenderer.renderAbove(tutorialTerrain, player, rendererStack);
+        terrainRenderer.renderDepthOverlay(tutorialTerrain, player, timeCycle, rendererStack);
         batch.end();
 
         shape.begin(ShapeType.Line);
-        tutorialTerrain.drawHeightEdges(player, rendererStack);
-        player.renderSelector(rendererStack, tutorialTerrain);
+        terrainRenderer.drawHeightEdges(tutorialTerrain, player, rendererStack);
+        player.renderSelector(rendererStack, tutorialTerrain, terrainRenderer);
         shape.end();
 
         Gdx.gl.glDisable(GL20.GL_BLEND);

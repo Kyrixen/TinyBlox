@@ -158,13 +158,13 @@ public class Menu implements Screen {
     @Override
     public void pause() {
         uiMusicManager.pauseAllMusic();
-        Logger.LOGGER.info("P", "pausing");
+        Logger.LOGGER.info("MENU", "pausing");
     }
 
     @Override
     public void resume() {
         uiMusicManager.resumeAllMusic();
-        Logger.LOGGER.info("P", "resuming");
+        Logger.LOGGER.info("MENU", "resuming");
     }
 
     @Override

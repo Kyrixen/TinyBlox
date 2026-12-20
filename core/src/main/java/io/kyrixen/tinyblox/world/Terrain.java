@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector3;
 
 import fastnoiselite.FastNoiseLite;
@@ -13,7 +12,6 @@ import io.kyrixen.tinyblox.entities.Entity;
 import io.kyrixen.tinyblox.entities.mob.Enemy;
 import io.kyrixen.tinyblox.entities.mob.MobEntity;
 import io.kyrixen.tinyblox.entities.mob.Player;
-import io.kyrixen.tinyblox.graphics.RendererStack;
 import io.kyrixen.tinyblox.saving.blueprints.world.WorldBlueprint;
 import io.kyrixen.tinyblox.saving.world.ChunkLoader;
 import io.kyrixen.tinyblox.saving.world.ChunkSaver;
@@ -23,9 +21,7 @@ import io.kyrixen.tinyblox.utils.Logger;
 import io.kyrixen.tinyblox.world.chunk.Chunk;
 import io.kyrixen.tinyblox.world.chunk.ChunkLight;
 import io.kyrixen.tinyblox.world.chunk.ChunkPos;
-import io.kyrixen.tinyblox.world.chunk.ChunkRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.Tile;
-import io.kyrixen.tinyblox.world.chunk.tile.TileRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.TileStack;
 
 public class Terrain {
@@ -36,9 +32,6 @@ public class Terrain {
 
     // Seed
     private final int seed;
-
-    // Renderer
-    private final ChunkRenderer chunkRenderer;
 
     // Noise generator
     private final FastNoiseLite noise;
@@ -52,12 +45,10 @@ public class Terrain {
 
 
     // Constructs terrain
-    public Terrain(int w, int h, TileRenderer tileRenderer, int seed, FrequencyType frequency, boolean noLoad) {
+    public Terrain(int w, int h, int seed, FrequencyType frequency, boolean noLoad) {
 
         this.w = w;
         this.h = h;
-
-        this.chunkRenderer = new ChunkRenderer(tileRenderer);
 
         noise = new FastNoiseLite();
 
@@ -107,15 +98,12 @@ public class Terrain {
     }
 
     // Update terrain
-    public void update(Camera camera, TimeCycle timeCycle) {
-
-        chunkRenderer.setAmbient(timeCycle.getBrightnessColor());
+    public void update() {
 
         boolean rebuildLighting = false;
         for(Chunk c : chunks.values()) {
 
-            c.checkIfOnScreen(camera);
-            if(c.isRendered()) c.checkIfModified();
+            if(c.isVisible()) c.checkIfModified();
             if(c.needLightRebuild()) rebuildLighting = true;
         
         }    
@@ -259,74 +247,6 @@ public class Terrain {
     }
 
 
-    // Render chunks entities
-    public void renderEntities(Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
-
-        for(Chunk c : chunks.values()) {
-            if(!c.isRendered()) continue;
-            Entity.renderAll(this, player, tileRenderer, c.getEntities(), rendererStack);
-        }
-
-    }
-
-    // Render lower visible chunks
-    public void renderLower(Player player, RendererStack rendererStack) {
-        
-        for(Chunk c : chunks.values()) {
-            chunkRenderer.renderLower(c, player, rendererStack);
-        }
-
-    }
-
-    // Render above visible chunks
-    public void renderAbove(Player player, RendererStack rendererStack) {
-        
-        boolean tileAbovePlayer = false;
-
-        TileStack playerTileStack = this.getWorldTileStack((int) player.x() / Constants.GRID_SIZE, (int) player.y() / Constants.GRID_SIZE);
-        if(playerTileStack != null) {
-        
-            for(byte level = 0; level < playerTileStack.stackSize(); level++) {
-
-                Tile current = playerTileStack.get(level);
-                if(current == null || current.type().isEmpty()) continue;
-
-                if(player.level() < current.level()) tileAbovePlayer = true;
-
-            }
-       
-        }
-
-
-        for(Chunk c : chunks.values()) {
-            chunkRenderer.renderAbove(c, player, tileAbovePlayer, rendererStack);
-        }
-
-    }
-
-
-    // Render overlay for visible chunks
-    public void renderDepthOverlay(Player player, TimeCycle timeCycle, RendererStack rendererStack) {
-        
-        for(Chunk c : chunks.values()) {
-            chunkRenderer.renderDepthOverlay(c, player, timeCycle, rendererStack);
-        }
-    
-    }
-
-    // Draw edges on different heights
-    public void drawHeightEdges(Player player, RendererStack rendererStack) {  
-
-        for(Chunk c : chunks.values()) {
-
-            chunkRenderer.drawHeightEdges(c, this, rendererStack);
-            chunkRenderer.drawCurrentHeightEdges(c, player, this, rendererStack);
-
-        }
-
-    }
-
-
     // Update chunk light
     public void rebuildLighting() {
         
@@ -338,7 +258,7 @@ public class Terrain {
             c.setLightRebuild(false);
             
             // If not visible dont render
-            if(!c.isRendered()) continue;
+            if(!c.isVisible()) continue;
 
             for(byte localX = 0; localX < c.get().length; localX++) {
                 for(byte localY = 0; localY < c.get().length; localY++) {
@@ -586,9 +506,6 @@ public class Terrain {
     // Get frequency
     public float getFrequency() { return this.noise.getFrequency(); }
 
-    // Get chunk renderer
-    public Color getAmbientColor() { return this.chunkRenderer.getAmbient(); }
-    
     // Get chunk map
     public HashMap<ChunkPos, Chunk> getChunks() { return this.chunks; }
 

@@ -8,13 +8,12 @@ import io.kyrixen.tinyblox.world.chunk.Chunk;
 import io.kyrixen.tinyblox.world.chunk.ChunkBuilder;
 import io.kyrixen.tinyblox.world.chunk.ChunkPos;
 import io.kyrixen.tinyblox.world.chunk.tile.TileRegister;
-import io.kyrixen.tinyblox.world.chunk.tile.TileRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.TileStack;
 
 public class TutorialTerrain extends Terrain {
  
-    public TutorialTerrain(TileRenderer tileRenderer) {
-        super(1, 1, tileRenderer, 0, FrequencyType.FLAT, true);
+    public TutorialTerrain() {
+        super(1, 1, 0, FrequencyType.FLAT, true);
     }
 
 

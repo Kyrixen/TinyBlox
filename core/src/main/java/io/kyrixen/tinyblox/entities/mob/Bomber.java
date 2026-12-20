@@ -13,6 +13,7 @@ import io.kyrixen.tinyblox.utils.TinyIdentifier;
 import io.kyrixen.tinyblox.utils.TinyIdentifier.IdentifierType;
 import io.kyrixen.tinyblox.utils.MiscUtils;
 import io.kyrixen.tinyblox.world.Terrain;
+import io.kyrixen.tinyblox.world.TerrainRenderer;
 import io.kyrixen.tinyblox.world.chunk.ChunkLight;
 import io.kyrixen.tinyblox.world.chunk.tile.Tile;
 import io.kyrixen.tinyblox.world.chunk.tile.TileRegister;
@@ -66,15 +67,15 @@ public class Bomber extends Enemy {
 
 
     @Override
-    public void render(Terrain terrain, Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
+    public void render(Terrain terrain, TerrainRenderer terrainRenderer, Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
 
-        if(!activated) { super.render(terrain, player, tileRenderer, rendererStack); return; }
+        if(!activated) { super.render(terrain, terrainRenderer, player, tileRenderer, rendererStack); return; }
 
         SpriteBatch batch = rendererStack.batch;
 
         // Get brightness and local light
         Color localLightColor = new ChunkLight(terrain.getLightColor((int) x / Constants.GRID_SIZE, (int) y / Constants.GRID_SIZE, level())).toColor();
-        Color brightnessColor = new Color(terrain.getAmbientColor());
+        Color brightnessColor = new Color(terrainRenderer.getAmbientColor());
 
         localLightColor.add(brightnessColor);
 

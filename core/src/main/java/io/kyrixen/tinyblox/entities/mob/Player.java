@@ -23,6 +23,7 @@ import io.kyrixen.tinyblox.utils.TinyIdentifier.IdentifierType;
 import io.kyrixen.tinyblox.utils.MiscUtils;
 import io.kyrixen.tinyblox.world.Camera;
 import io.kyrixen.tinyblox.world.Terrain;
+import io.kyrixen.tinyblox.world.TerrainRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.Tile;
 import io.kyrixen.tinyblox.world.chunk.tile.TileRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.TileStack;
@@ -169,16 +170,16 @@ public class Player extends MobEntity {
 
 
     @Override 
-    public void render(Terrain terrain, Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
-        super.render(terrain, player, tileRenderer, rendererStack);
+    public void render(Terrain terrain, TerrainRenderer terrainRenderer, Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
+        super.render(terrain, terrainRenderer, player, tileRenderer, rendererStack);
         if(stamina < maxStamina) {
             if(health < maxHealth) tileRenderer.drawBar(this.x() + Constants.GRID_SIZE / 2, this.y() + this.height() / 6 * 13, STAMINA_BAR_TEXTURE, (int) this.getStamina(), this.getMaxStamina(), rendererStack);
             else tileRenderer.drawBar(this.x() + Constants.GRID_SIZE / 2, this.y() + this.height() / 6 * 9, STAMINA_BAR_TEXTURE, (int) this.getStamina(), this.getMaxStamina(), rendererStack);
         }
     }
 
-    public void renderSelector(RendererStack rendererStack, Terrain terrain) {
-        selector.render(rendererStack, terrain);
+    public void renderSelector(RendererStack rendererStack, Terrain terrain, TerrainRenderer terrainRenderer) {
+        selector.render(rendererStack, terrain, terrainRenderer);
     }
 
     public void renderInvetory(TextureManager tex, RendererStack rendererStack) {

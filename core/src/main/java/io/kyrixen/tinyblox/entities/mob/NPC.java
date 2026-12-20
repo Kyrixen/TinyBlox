@@ -12,6 +12,7 @@ import io.kyrixen.tinyblox.utils.TinyIdentifier;
 import io.kyrixen.tinyblox.utils.TinyIdentifier.IdentifierType;
 import io.kyrixen.tinyblox.world.Camera;
 import io.kyrixen.tinyblox.world.Terrain;
+import io.kyrixen.tinyblox.world.TerrainRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.TileRenderer;
 import io.kyrixen.tinyblox.world.chunk.tile.TileRenderer.FlipType;
 
@@ -85,7 +86,7 @@ public class NPC extends MobEntity {
     }
 
     @Override
-    public void render(Terrain terrain, Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
+    public void render(Terrain terrain, TerrainRenderer terrainRenderer, Player player, TileRenderer tileRenderer, RendererStack rendererStack) {
         
         if(this.camera == null) this.camera = rendererStack.camera;
         if(this.player == null) this.player = player;
@@ -93,7 +94,7 @@ public class NPC extends MobEntity {
         if(player.x() < this.x()) this.flip = FlipType.X_AXIS;
         else this.flip = FlipType.NONE;
 
-        super.render(terrain, player, tileRenderer, rendererStack);
+        super.render(terrain, terrainRenderer, player, tileRenderer, rendererStack);
         
         tileRenderer.drawNameTag(this.x(), this.y(), "CLICK ME!", rendererStack);
 

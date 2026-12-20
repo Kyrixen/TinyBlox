@@ -25,6 +25,7 @@ import io.kyrixen.tinyblox.utils.TinyIdentifier.IdentifierType;
 import io.kyrixen.tinyblox.utils.MiscUtils;
 import io.kyrixen.tinyblox.world.Camera;
 import io.kyrixen.tinyblox.world.Terrain;
+import io.kyrixen.tinyblox.world.TerrainRenderer;
 import io.kyrixen.tinyblox.world.chunk.Chunk;
 import io.kyrixen.tinyblox.world.chunk.tile.Tile;
 import io.kyrixen.tinyblox.world.chunk.tile.TileRegister;
@@ -133,7 +134,7 @@ public class Selector extends Entity {
     }
 
 
-    public void render(RendererStack rendererStack, Terrain terrain) {
+    public void render(RendererStack rendererStack, Terrain terrain, TerrainRenderer terrainRenderer) {
     
         SpriteBatch sb = rendererStack.batch;
         ShapeRenderer sr = rendererStack.shape;
@@ -141,9 +142,9 @@ public class Selector extends Entity {
 
         if(miningProgress > 0f) {
 
-            float ambientR = terrain.getAmbientColor().r;
-            float ambientG = terrain.getAmbientColor().g;
-            float ambientB = terrain.getAmbientColor().b;
+            float ambientR = terrainRenderer.getAmbientColor().r;
+            float ambientG = terrainRenderer.getAmbientColor().g;
+            float ambientB = terrainRenderer.getAmbientColor().b;
             
             byte heightLevel = terrain.getWorldLevel((int) (x() / width()), (int) (y() / height));
 

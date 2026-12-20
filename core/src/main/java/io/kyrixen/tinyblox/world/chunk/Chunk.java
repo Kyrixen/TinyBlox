@@ -19,7 +19,7 @@ public class Chunk {
     private final ChunkPos chunkPos;
 
     // Chunk properties
-    private boolean rendered;
+    private boolean visible;
     private boolean modified;
     private boolean rebuildLight;
 
@@ -55,7 +55,7 @@ public class Chunk {
             }
         }
 
-        this.rendered = false;
+        this.visible = false;
         this.modified = true;
         this.rebuildLight = true;
         
@@ -98,14 +98,14 @@ public class Chunk {
         int camChunkX = (int) camCenterX / chunkWorldSize;
         int camChunkY = (int) camCenterY / chunkWorldSize;
 
-        // Determine rendered chunk range
+        // Determine visible chunk range
         int left   = Math.max(0, camChunkX - cam.RENDER_DISTANCE);
         int right  = Math.min(worldChunksX - 1, camChunkX + cam.RENDER_DISTANCE);
         int top    = Math.max(0, camChunkY - cam.RENDER_DISTANCE);
         int bottom = Math.min(worldChunksY - 1, camChunkY + cam.RENDER_DISTANCE);
 
         // Keep generated chunk data in RAM; only toggle rendering.
-        rendered = chunkPos.getChunkX() >= left && chunkPos.getChunkX() <= right && chunkPos.getChunkY() >= top && chunkPos.getChunkY() <= bottom;
+        visible = chunkPos.getChunkX() >= left && chunkPos.getChunkX() <= right && chunkPos.getChunkY() >= top && chunkPos.getChunkY() <= bottom;
 
     }
 
@@ -165,7 +165,7 @@ public class Chunk {
             }
         }
     
-        rendered = true;
+        visible = true;
         modified = true;
 
     }
@@ -188,8 +188,8 @@ public class Chunk {
         this.lightLevel[xPos][yPos][layer].copyLight(light);
     }
 
-    public boolean isRendered() { return this.rendered; }
-    public void setRendered(boolean rendered) { this.rendered = rendered; }
+    public boolean isVisible() { return this.visible; }
+    public void setVisible(boolean visible) { this.visible = visible; }
 
     public boolean isModified() { return this.modified; }
     public void setModified(boolean modified) { 
@@ -234,7 +234,7 @@ public class Chunk {
         if (chunk != null) chunk = null;
 
         // Mark unloaded and remove references
-        rendered = false;
+        visible = false;
         modified = true;
         
     }

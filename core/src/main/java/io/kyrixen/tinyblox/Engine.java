@@ -31,6 +31,7 @@ import io.kyrixen.tinyblox.world.Camera;
 import io.kyrixen.tinyblox.world.EnemySpawner;
 import io.kyrixen.tinyblox.world.FrequencyType;
 import io.kyrixen.tinyblox.world.Terrain;
+import io.kyrixen.tinyblox.world.TerrainRenderer;
 import io.kyrixen.tinyblox.world.TimeCycle;
 import io.kyrixen.tinyblox.world.TimeCycle.DayTime;
 import io.kyrixen.tinyblox.world.chunk.structures.StructureRegister;
@@ -57,6 +58,7 @@ public class Engine implements Screen {
     private final AnimationManager animations;
     private final RendererStack rendererStack;
     private TileRenderer tileRenderer;
+    private TerrainRenderer terrainRenderer;
     private CraftingRenderer craftingRenderer;
     private HUDRenderer hudRenderer;
     private GameSettings gameSettings;
@@ -80,10 +82,11 @@ public class Engine implements Screen {
         // Module components init
         controller = new Controller();
         tileRenderer = new TileRenderer(textures);
+        terrainRenderer = new TerrainRenderer(tileRenderer);
         craftingRenderer = new CraftingRenderer(textures);
         hudRenderer = new HUDRenderer(textures);
         gameSettings = new GameSettings(textures);
-        terrain = new Terrain(Constants.MAP_WIDTH, Constants.MAP_HEIGHT, tileRenderer, (int) Math.floor(Math.random() * Integer.MAX_VALUE), FrequencyType.NORMAL, false);
+        terrain = new Terrain(Constants.MAP_WIDTH, Constants.MAP_HEIGHT, (int) Math.floor(Math.random() * Integer.MAX_VALUE), FrequencyType.NORMAL, false);
         timeCycle = new TimeCycle();
         fpsCounter = new FPSCounter();
         soundManager = new SoundManager();
@@ -164,6 +167,7 @@ public class Engine implements Screen {
 
         timeCycle.updateDayTime(delta);
         DebugInfo.updateTime(timeCycle);
+        terrainRenderer.updateAmbient(timeCycle);
 
         enemySpawner.updateSpawnRate(timeCycle);
         controller.update(delta, player, Peripheral.mouseScroll(), terrain);
@@ -175,10 +179,13 @@ public class Engine implements Screen {
 
         // Update terrain
         terrain.updateLoadedChunks(player, soundManager);
-        terrain.update(camera, timeCycle);
+        terrain.update();
 
         // Update camera
         camera.follow(player);
+        terrainRenderer.checkRendered(terrain, camera);
+
+        // Update player specific
         player.updateSelector();
         player.checkDropPickup(terrain);
 
@@ -226,7 +233,7 @@ public class Engine implements Screen {
 
         // Lower World
         batch.begin();
-        terrain.renderLower(player, rendererStack);
+        terrainRenderer.renderLower(terrain, player, rendererStack);
         batch.end();
 
         // World highlights
@@ -236,19 +243,19 @@ public class Engine implements Screen {
 
         // Entities
         batch.begin();
-        terrain.renderEntities(player, tileRenderer, rendererStack);
-        player.render(terrain, player, tileRenderer, rendererStack);
+        terrainRenderer.renderEntities(terrain, player, rendererStack);
+        player.render(terrain, terrainRenderer, player, tileRenderer, rendererStack);
         batch.end();
 
         // Above Terrain and Terrain Depth Overlay
         batch.begin();
-        terrain.renderAbove(player, rendererStack);
-        terrain.renderDepthOverlay(player, timeCycle, rendererStack);
+        terrainRenderer.renderAbove(terrain, player, rendererStack);
+        terrainRenderer.renderDepthOverlay(terrain, player, timeCycle, rendererStack);
         batch.end();
 
         shape.begin(ShapeType.Line);
-        terrain.drawHeightEdges(player, rendererStack);
-        player.renderSelector(rendererStack, terrain);
+        terrainRenderer.drawHeightEdges(terrain, player, rendererStack);
+        player.renderSelector(rendererStack, terrain, terrainRenderer);
         shape.end();
 
         Gdx.gl.glDisable(GL20.GL_BLEND);
