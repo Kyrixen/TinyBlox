@@ -254,8 +254,8 @@ public class Entity {
 
 
     // Setters
-    public void setX(int x) { this.x = x; }
-    public void setY(int y) { this.y = y; }
+    public void setX(float x) { this.x = x; }
+    public void setY(float y) { this.y = y; }
     public void setLevel(byte level) { this.level = level; }
 
     public void setSpeed(Speed speed) {

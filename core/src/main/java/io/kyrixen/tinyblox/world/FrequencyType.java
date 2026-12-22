@@ -18,4 +18,10 @@ public enum FrequencyType {
 
     public float getFrequency() { return this.frequency; }
 
+
+    public static FrequencyType getFromValue(float value) {
+        for(FrequencyType type : values()) { if(Math.abs(type.frequency - value) < 0.0001f) return type; }
+        return FLAT;
+    }
+
 }

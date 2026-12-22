@@ -28,6 +28,12 @@ public class Animation {
 
     }
 
+    // For server side compatibility
+    protected Animation() {
+        this.frames = new TextureRegion[0];
+        this.fps = 0;
+    }
+
 
     private float accumTime = 0f;
     public void advance(float delta) {

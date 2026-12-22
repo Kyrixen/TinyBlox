@@ -36,6 +36,9 @@ public class Terrain {
     // Noise generator
     private final FastNoiseLite noise;
 
+    // Load state flag
+    private final boolean noLoad;
+
     // For storing chunks
     private final HashMap<ChunkPos, Chunk> chunks = new HashMap<>();
 
@@ -51,6 +54,8 @@ public class Terrain {
         this.h = h;
 
         noise = new FastNoiseLite();
+
+        this.noLoad = noLoad;
 
         if(!noLoad) { 
 
@@ -77,16 +82,19 @@ public class Terrain {
         Logger.LOGGER.debug("WORLD", "Seed: " + seed);
         chunks.clear();
 
-        for(short cx = (short) (getChunkCountX() / 2 - 3); cx < (short) (getChunkCountY() / 2 + 3); cx++) {
-            for(short cy = (short) (getChunkCountX() / 2 - 3); cy < (short) (getChunkCountY() / 2 + 3); cy++) {
+        for(short cx = (short) (getChunkCountX() / 2 - 3); cx < (short) (getChunkCountX() / 2 + 3); cx++) {
+            for(short cy = (short) (getChunkCountY() / 2 - 3); cy < (short) (getChunkCountY() / 2 + 3); cy++) {
                 
                 ChunkPos pos = new ChunkPos(cx, cy);
-                chunks.put(pos, ChunkLoader.load(pos, noise));
-                
+                if(!noLoad) chunks.put(pos, ChunkLoader.load(pos, noise));
+                else chunks.put(pos, ChunkLoader.createChunk(pos, noise));
+
                 Chunk chunk = this.getChunk(cx, cy);
                 
-                chunk.getEntities().addAll(WorldManager.loadEntities(chunk, soundManager));
-                Entity.initTextureAll(chunk.getEntities());
+                if(!noLoad) {
+                    chunk.getEntities().addAll(WorldManager.loadEntities(chunk, soundManager));
+                    Entity.initTextureAll(chunk.getEntities());
+                }
 
                 Logger.LOGGER.debug("WORLD", "Loaded chunk: " + cx + ", " + cy);
 
@@ -171,17 +179,19 @@ public class Terrain {
 
         // Checks loading
         boolean rebuildLighting = false;
-        for(short cx = (short) (playerChunkX - Constants.LOAD_DISTANCE); cx < playerChunkX + Constants.LOAD_DISTANCE; cx++) {
-            for(short cy = (short) (playerChunkY - Constants.LOAD_DISTANCE); cy < playerChunkY + Constants.LOAD_DISTANCE; cy++) {
+        for(short cx = (short) (playerChunkX - Constants.LOAD_DISTANCE); cx <= playerChunkX + Constants.LOAD_DISTANCE; cx++) {
+            for(short cy = (short) (playerChunkY - Constants.LOAD_DISTANCE); cy <= playerChunkY + Constants.LOAD_DISTANCE; cy++) {
             
                 if(cx < 0 || cx >= getChunkCountX() || cy < 0 || cy >= getChunkCountY()) continue;
 
                 Chunk c = getChunk(cx, cy);
                 if(c != null) continue;
                 
-                c = ChunkLoader.load(new ChunkPos(cx, cy), noise);
-                c.getEntities().addAll(WorldManager.loadEntities(c, soundManager));
-                Entity.initTextureAll(c.getEntities());
+                if(!noLoad) {
+                    c = ChunkLoader.load(new ChunkPos(cx, cy), noise);
+                    c.getEntities().addAll(WorldManager.loadEntities(c, soundManager));
+                    Entity.initTextureAll(c.getEntities());
+                } else c = ChunkLoader.createChunk(new ChunkPos(cx, cy), noise);
 
                 chunks.put(new ChunkPos(cx, cy), c);
 
@@ -207,9 +217,14 @@ public class Terrain {
 
         for(ChunkPos unloadedChunkPos : unloadedChunksPos) {
 
-            Chunk c = getChunk(unloadedChunkPos.getChunkX(), unloadedChunkPos.getChunkY());
-            if(c != null && c.isModified()) ChunkSaver.save(c);
-            WorldManager.saveEntities(c);
+            if(!noLoad) {
+
+                Chunk c = getChunk(unloadedChunkPos.getChunkX(), unloadedChunkPos.getChunkY());
+                if(c != null && c.isModified()) ChunkSaver.save(c);
+                WorldManager.saveEntities(c);
+
+            }
+
 
             chunks.remove(unloadedChunkPos);
             Logger.LOGGER.debug("WORLD", "Unloaded chunk: " + unloadedChunkPos.getChunkX() + ", " + unloadedChunkPos.getChunkY());
@@ -532,7 +547,7 @@ public class Terrain {
 
 
     // Helper class
-    static class EntityMove {
+    protected static class EntityMove {
         
         public Entity imigrant;
         public Chunk origin;
